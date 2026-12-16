@@ -1,0 +1,18 @@
+model Invite {
+  id             String         @id @default(uuid())
+  organizationId String
+  workspaceId    String?
+  email          String
+  orgRole        OrgRole        @default(ORG_MEMBER)
+  workspaceRole  WorkspaceRole?
+  token          String         @unique
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime       @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace    Workspace?   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@map("invites")
+}
