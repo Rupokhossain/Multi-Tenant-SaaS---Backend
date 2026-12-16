@@ -1,0 +1,10 @@
+node_modules
+dist
+uploads
+.DS_Store
+
+# Keep environment variables out of version control
+.env
+
+# Generated Prisma Client
+src/generated/prisma
