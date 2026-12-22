@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authRoutes } from "../modules/auth/auth.route";
 import { organizationRoutes } from "../modules/organization/organization.route";
+import { inviteRoutes } from "../modules/invite/invite.route";
 
 const router = Router();
 
@@ -13,6 +14,10 @@ const moduleRoutes = [
 		path: "/orgs",
 		route: organizationRoutes,
 	},
+	{
+	path: "/invites",
+	route: inviteRoutes,
+},
 ];
 
 for (const route of moduleRoutes) {
@@ -20,3 +25,4 @@ for (const route of moduleRoutes) {
 }
 
 export default router;
+
