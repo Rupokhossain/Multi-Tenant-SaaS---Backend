@@ -1,20 +1,13 @@
 {
   "name": "sprintdesk-backend",
   "version": "1.0.0",
-  "description": "SprintDesk \u2014 Multi-Tenant SaaS Project & Workflow Management Platform Backend",
+  "description": "SprintDesk — Multi-Tenant SaaS Project & Workflow Management Platform Backend",
   "main": "src/server.ts",
   "type": "module",
   "scripts": {
-    "dev": "node init && tsx watch src/server.ts",
-    "build": "node init && tsc",
-    "start": "node init && node dist/src/server.js",
-    "format:check": "npx @biomejs/biome format ./src",
-    "format:fix": "npx @biomejs/biome format --write ./src",
-    "lint:check": "npx @biomejs/biome lint ./src",
-    "lint:fix": "npx @biomejs/biome lint --write ./src",
-    "prisma:generate": "npx prisma generate",
-    "prisma:migrate": "npx prisma migrate dev",
-    "prisma:studio": "npx prisma studio"
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/src/server.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
@@ -33,7 +26,6 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.4.0",
     "node-cron": "^4.6.0",
-    "node-fetch": "^3.3.2",
     "nodemailer": "^9.1.1",
     "pdfkit": "^0.20.2",
     "pg": "^8.23.1",
