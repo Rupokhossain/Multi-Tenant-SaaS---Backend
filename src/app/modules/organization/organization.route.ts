@@ -6,6 +6,7 @@ import { validateRequest } from "../../middlewares/validateRequest";
 import { organizationController } from "./organization.controller";
 import { organizationValidation } from "./organization.validation";
 import { orgInviteRoutes } from "../invite/invite.route";
+import { orgWorkspaceRoutes } from "../workspace/workspace.route";
 
 const router = Router();
 
@@ -60,3 +61,10 @@ router.delete(
 export const organizationRoutes = router;
 
 router.use("/:orgId/invites", orgInviteRoutes);
+router.use("/:orgId/workspaces", orgWorkspaceRoutes);
+
+  
+
+  
+
+  

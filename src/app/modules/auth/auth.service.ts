@@ -263,6 +263,27 @@ const logoutUser = async (token?: string) => {
 const getMyProfile = async (userId: string) => {
 	const user = await prisma.user.findUnique({
 		where: { id: userId },
+		include: {
+			orgMemberships: {
+				include: {
+					organization: {
+						select: { id: true, name: true, slug: true, logoUrl: true },
+					},
+				},
+			},
+			workspaceMemberships: {
+				include: {
+					workspace: {
+						select: {
+							id: true,
+							name: true,
+							slug: true,
+							organizationId: true,
+						},
+					},
+				},
+			},
+		},
 	});
 
 	if (!user) {
