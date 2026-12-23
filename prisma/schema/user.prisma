@@ -17,6 +17,10 @@ model User {
   orgMemberships       OrganizationMember[]
   workspaceMemberships WorkspaceMember[]
 
+  reportedTasks Task[]        @relation("TaskReporter")
+  assignedTasks Task[]        @relation("TaskAssignee")
+  activities    ActivityLog[]
+
   @@map("users")
 }
 

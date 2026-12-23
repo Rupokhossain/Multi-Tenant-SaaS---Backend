@@ -12,6 +12,8 @@ model Project {
     workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
     columns   WorkflowColumn[]
 
+      tasks     Task[]
+
     @@unique([workspaceId, key])
     @@map("projects")
 }

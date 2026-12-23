@@ -9,6 +9,8 @@ model WorkflowColumn {
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
+  tasks Task[]
+
   @@unique([projectId, name])
   @@index([projectId, position])
   @@map("workflow_columns")

@@ -1,0 +1,14 @@
+model ActivityLog {
+  id        String   @id @default(uuid())
+  taskId    String
+  actorId   String
+  action    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+  @@map("activity_logs")
+}

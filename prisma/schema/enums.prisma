@@ -32,3 +32,12 @@ enum ColumnCategory {
   IN_PROGRESS
   DONE
 }
+
+
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}

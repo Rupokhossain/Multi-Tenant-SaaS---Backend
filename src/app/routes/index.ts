@@ -4,6 +4,7 @@ import { organizationRoutes } from "../modules/organization/organization.route";
 import { inviteRoutes } from "../modules/invite/invite.route";
 import { workspaceRoutes } from "../modules/workspace/workspace.route";
 import { projectRoutes } from "../modules/projects/project.route";
+import { taskRoutes } from "../modules/task/task.routes";
 
 const router = Router();
 
@@ -25,9 +26,13 @@ const moduleRoutes = [
     route: workspaceRoutes,
   },
   {
-	path: "/projects",
-	route: projectRoutes,
-},
+    path: "/projects",
+    route: projectRoutes,
+  },
+  {
+    path: "/tasks",
+    route: taskRoutes,
+  },
 ];
 
 for (const route of moduleRoutes) {
