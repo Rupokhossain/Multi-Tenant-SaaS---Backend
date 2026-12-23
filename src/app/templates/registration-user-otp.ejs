@@ -14,13 +14,13 @@
 </head>
 <body>
   <div class="container">
-    <div class="brand">Nexus Market</div>
+    <div class="brand">SprintDesk</div>
     <h2>Verify Your Email Address</h2>
     <p>Hello <strong><%= name %></strong>,</p>
-    <p>Thank you for registering on Nexus Market. Please use the following One-Time Password (OTP) to activate your account:</p>
+    <p>Thank you for registering on SprintDesk. Please use the following One-Time Password (OTP) to activate your account:</p>
     <div class="otp-box"><%= otp %></div>
-    <p>This verification code will expire in <strong><%= expirationSeconds %> minutes</strong>. If you did not create an account, please disregard this email.</p>
-    <div class="footer">&copy; <%= new Date().getFullYear() %> Nexus Market Inc. All rights reserved.</div>
+    <p>This verification code will expire in <strong><%= expirationMinutes %> minutes</strong>. If you did not create an account, please disregard this email.</p>
+    <div class="footer">&copy; <%= new Date().getFullYear() %> SprintDesk. All rights reserved.</div>
   </div>
 </body>
 </html>

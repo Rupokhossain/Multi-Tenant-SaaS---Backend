@@ -67,6 +67,12 @@ const resetPasswordValidationSchema = z.object({
 	}),
 });
 
+const resendOtpValidationSchema = z.object({
+	body: z.object({
+		email: z.string().email("Invalid email address"),
+	}),
+});
+
 export const authValidation = {
 	registerValidationSchema,
 	loginValidationSchema,
@@ -75,4 +81,5 @@ export const authValidation = {
 	verifyEmailValidationSchema,
 	forgotPasswordValidationSchema,
 	resetPasswordValidationSchema,
+	resendOtpValidationSchema
 };

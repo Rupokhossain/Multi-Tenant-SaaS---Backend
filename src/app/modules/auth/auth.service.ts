@@ -17,14 +17,59 @@ import type {
 	ILoginResponse,
 	ILoginUserPayload,
 	IRegisterUserPayload,
+	IResendOtpPayload,
 	IResetPasswordPayload,
 	IVerifyEmailPayload,
 } from "./auth.interface";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
+const OTP_EXPIRY_SECONDS = 600; // ১০ মিনিট
+const OTP_RESEND_COOLDOWN_SECONDS = 60; // ৬০ সেকেন্ড কুলডাউন
+
 const hashToken = (token: string) =>
 	crypto.createHash("sha256").update(token).digest("hex");
+
+const sendVerificationOtp = async (email: string, name: string) => {
+	if (!redisClient.isOpen) {
+		throw new AppError(
+			httpStatus.SERVICE_UNAVAILABLE,
+			"OTP service is temporarily unavailable.",
+		);
+	}
+
+	const otp = crypto.randomInt(100000, 1000000).toString();
+	const otpKey = `verify-email-otp:${email}`;
+
+	if (config.node_env === "development") {
+		console.log(`[DEV VERIFY OTP] ${email} : ${otp}`);
+	}
+
+	await redisClient.set(otpKey, otp, { EX: OTP_EXPIRY_SECONDS });
+
+	try {
+		if (config.smtp_user && config.smtp_password) {
+			const templatePath = path.join(
+				process.cwd(),
+				"src/app/templates/registration-user-otp.ejs",
+			);
+			const html = await ejs.renderFile(templatePath, {
+				name,
+				otp,
+				expirationMinutes: 10,
+			});
+
+			await transporter.sendMail({
+				from: config.email_sender || "no-reply@sprintdesk.app",
+				to: email,
+				subject: "Verify Your Email - SprintDesk",
+				html,
+			});
+		}
+	} catch (err) {
+		console.warn("Verification email send failed (ignored in dev):", err);
+	}
+};
 
 const issueAuthTokens = async (user: {
 	id: string;
@@ -70,9 +115,22 @@ const registerUser = async (payload: IRegisterUserPayload) => {
 	});
 
 	if (isUserExist) {
+		if (!isUserExist.emailVerified) {
+			throw new AppError(
+				httpStatus.CONFLICT,
+				"This email is already registered but not verified. Please verify or request a new OTP.",
+			);
+		}
 		throw new AppError(
 			httpStatus.CONFLICT,
 			"User with this email already exists!",
+		);
+	}
+
+	if (!redisClient.isOpen) {
+		throw new AppError(
+			httpStatus.SERVICE_UNAVAILABLE,
+			"Verification service is temporarily unavailable.",
 		);
 	}
 
@@ -95,9 +153,12 @@ const registerUser = async (payload: IRegisterUserPayload) => {
 			phone: true,
 			avatar: true,
 			status: true,
+			emailVerified: true,
 			createdAt: true,
 		},
 	});
+
+	await sendVerificationOtp(email, newUser.name);
 
 	return newUser;
 };
@@ -130,6 +191,13 @@ const loginUser = async (
 		throw new AppError(
 			httpStatus.UNAUTHORIZED,
 			"Invalid password credentials!",
+		);
+	}
+
+	if (!user.emailVerified) {
+		throw new AppError(
+			httpStatus.FORBIDDEN,
+			"Please verify your email address before logging in.",
 		);
 	}
 
@@ -179,7 +247,6 @@ const refreshToken = async (token: string) => {
 		throw new AppError(httpStatus.FORBIDDEN, "User is invalid or blocked!");
 	}
 
-	// Rotate refresh token: revoke old token and issue a fresh pair
 	await prisma.refreshToken.delete({ where: { id: storedToken.id } });
 	const tokens = await issueAuthTokens(storedToken.user);
 
@@ -235,6 +302,47 @@ const verifyEmail = async (payload: IVerifyEmailPayload) => {
 	await redisClient.del(key);
 
 	return { message: "Email verified successfully! You can now log in." };
+};
+
+const resendVerificationOtp = async (payload: IResendOtpPayload) => {
+	if (!redisClient.isOpen) {
+		throw new AppError(
+			httpStatus.SERVICE_UNAVAILABLE,
+			"OTP service is temporarily unavailable.",
+		);
+	}
+
+	const email = payload.email.trim().toLowerCase();
+	const user = await prisma.user.findUnique({ where: { email } });
+
+	if (!user) {
+		throw new AppError(httpStatus.NOT_FOUND, "No user found with this email!");
+	}
+	if (user.status === "BLOCKED") {
+		throw new AppError(httpStatus.FORBIDDEN, "Your account is blocked.");
+	}
+	if (user.emailVerified) {
+		throw new AppError(
+			httpStatus.BAD_REQUEST,
+			"Your email is already verified.",
+		);
+	}
+
+	const cooldownKey = `verify-email-cooldown:${email}`;
+	const inCooldown = await redisClient.get(cooldownKey);
+	if (inCooldown) {
+		throw new AppError(
+			httpStatus.TOO_MANY_REQUESTS,
+			"Please wait 60 seconds before requesting another OTP.",
+		);
+	}
+
+	await sendVerificationOtp(email, user.name);
+	await redisClient.set(cooldownKey, "1", {
+		EX: OTP_RESEND_COOLDOWN_SECONDS,
+	});
+
+	return { message: "Verification OTP sent to your email!" };
 };
 
 const forgotPassword = async (payload: IForgotPasswordPayload) => {
@@ -371,6 +479,11 @@ const googleLogin = async (idToken: string) => {
 				emailVerified: true,
 			},
 		});
+	} else if (!user.emailVerified) {
+		user = await prisma.user.update({
+			where: { id: user.id },
+			data: { emailVerified: true },
+		});
 	}
 
 	if (user.status === "BLOCKED") {
@@ -400,6 +513,7 @@ export const authService = {
 	getMyProfile,
 	googleLogin,
 	verifyEmail,
+	resendVerificationOtp,
 	forgotPassword,
 	resetPassword,
 };

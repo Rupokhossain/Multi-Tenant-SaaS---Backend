@@ -46,6 +46,12 @@ router.post(
 );
 
 router.post(
+	"/resend-otp",
+	validateRequest(authValidation.resendOtpValidationSchema),
+	authController.resendOtp,
+);
+
+router.post(
 	"/forgot-password",
 	validateRequest(authValidation.forgotPasswordValidationSchema),
 	authController.forgotPassword,
