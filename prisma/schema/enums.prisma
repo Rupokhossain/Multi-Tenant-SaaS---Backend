@@ -25,3 +25,10 @@ enum WorkspaceRole {
   MEMBER
   VIEWER
 }
+
+
+enum ColumnCategory {
+  TODO
+  IN_PROGRESS
+  DONE
+}

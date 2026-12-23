@@ -6,6 +6,7 @@ import { workspaceController } from "./workspace.controller";
 import { workspaceValidation } from "./workspace.validation";
 import { auth } from "../../middlewares/checkAuth";
 import { checkWorkspaceRole } from "../../middlewares/checkWorkspaceRole";
+import { wsProjectRoutes } from "../projects/project.route";
 
 
 
@@ -74,6 +75,8 @@ workspaceRouter.delete(
 	checkWorkspaceRole(WorkspaceRole.ADMIN),
 	workspaceController.removeWorkspaceMember,
 );
+
+workspaceRouter.use("/:workspaceId/projects", wsProjectRoutes);
 
 export const orgWorkspaceRoutes = orgWorkspaceRouter;
 export const workspaceRoutes = workspaceRouter;

@@ -1,0 +1,17 @@
+model Project {
+    id          String   @id @default(uuid())
+    workspaceId String
+    name        String
+    key         String
+    description String?
+    issueSeq    Int      @default(0)
+    isArchived  Boolean  @default(false)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+    columns   WorkflowColumn[]
+
+    @@unique([workspaceId, key])
+    @@map("projects")
+}

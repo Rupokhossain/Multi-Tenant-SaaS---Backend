@@ -10,6 +10,8 @@ model Workspace {
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   members      WorkspaceMember[]
   invites      Invite[]
+  projects     Project[]
+
 
   @@unique([organizationId, slug])
   @@map("workspaces")
