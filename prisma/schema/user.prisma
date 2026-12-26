@@ -21,6 +21,10 @@ model User {
   assignedTasks Task[]        @relation("TaskAssignee")
   activities    ActivityLog[]
 
+  comments      TaskComment[]
+  attachments   TaskAttachment[]
+  notifications Notification[]
+
   @@map("users")
 }
 

@@ -20,6 +20,9 @@ model Task {
   assignee   User?          @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   activities ActivityLog[]
 
+  comments    TaskComment[]
+  attachments TaskAttachment[]
+
   @@unique([projectId, key])
   @@index([projectId, columnId, position])
   @@index([assigneeId])

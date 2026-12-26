@@ -4,6 +4,8 @@ import { taskValidation } from "./task.validation";
 import { taskController } from "./task.controller";
 import { auth } from "../../middlewares/checkAuth";
 import { UserRole } from "../../../generated/prisma/enums";
+import { taskCommentRoutes } from "../comment/comment.route";
+import { taskAttachmentRoutes } from "../attachment/attachment.route";
 
 
 // ১. প্রজেক্টের ভেতর মাউন্ট হবে: /api/v1/projects/:projectId/tasks
@@ -40,5 +42,10 @@ taskRouter.delete("/:taskId", taskController.deleteTask);
 
 taskRouter.get("/:taskId/activities", taskController.getTaskActivities);
 
+taskRouter.use("/:taskId/comments", taskCommentRoutes);
+
+taskRouter.use("/:taskId/attachments", taskAttachmentRoutes);
+
+  
 export const projectTaskRoutes = projectTaskRouter;
 export const taskRoutes = taskRouter;
