@@ -7,6 +7,7 @@ import { workspaceValidation } from "./workspace.validation";
 import { auth } from "../../middlewares/checkAuth";
 import { checkWorkspaceRole } from "../../middlewares/checkWorkspaceRole";
 import { wsProjectRoutes } from "../projects/project.route";
+import { wsAnalyticsRoutes } from "../analytics/analytics.route";
 
 
 
@@ -77,6 +78,8 @@ workspaceRouter.delete(
 );
 
 workspaceRouter.use("/:workspaceId/projects", wsProjectRoutes);
+
+workspaceRouter.use("/:workspaceId/analytics", wsAnalyticsRoutes);
 
 export const orgWorkspaceRoutes = orgWorkspaceRouter;
 export const workspaceRoutes = workspaceRouter;

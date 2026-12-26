@@ -6,6 +6,7 @@ import { projectValidation } from "./project.validation";
 import { projectController } from "./project.controller";
 import { auth } from "../../middlewares/checkAuth";
 import { projectTaskRoutes } from "../task/task.routes";
+import { projectAnalyticsRoutes } from "../analytics/analytics.route";
 
 
 // ১. Workspace-এর ভেতর মাউন্ট হবে: /api/v1/workspaces/:workspaceId/projects
@@ -61,6 +62,8 @@ projectRouter.patch(
 projectRouter.delete("/:projectId/columns/:columnId", projectController.deleteColumn);
 
 projectRouter.use("/:projectId/tasks", projectTaskRoutes);
+
+projectRouter.use("/:projectId/analytics", projectAnalyticsRoutes);
 
 export const wsProjectRoutes = wsProjectRouter;
 export const projectRoutes = projectRouter;

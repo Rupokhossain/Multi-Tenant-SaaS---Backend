@@ -6,8 +6,6 @@ import { ICreateTaskPayload, IMoveTaskPayload, ITaskQuery, IUpdateTaskPayload } 
 import { Prisma } from "../../../generated/prisma/client";
 
 
-
-
 const userSelect = {
 	id: true,
 	name: true,
@@ -588,6 +586,70 @@ const getTaskActivities = async (taskId: string, userId: string) => {
 	return activities;
 };
 
+
+////////*****////////
+
+const escapeCsvValue = (value: string | null | undefined): string => {
+	if (!value) return "";
+	const str = String(value);
+	if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+		return `"${str.replace(/"/g, '""')}"`;
+	}
+	return str;
+};
+
+// ৮. প্রজেক্টের সব টাস্ক CSV হিসেবে এক্সপোর্ট করা
+const exportProjectTasksCsv = async (projectId: string, userId: string) => {
+	const { project } = await verifyProjectAccess(projectId, userId);
+
+	const tasks = await prisma.task.findMany({
+		where: { projectId },
+		include: {
+			column: { select: { name: true, category: true } },
+			assignee: { select: { name: true, email: true } },
+			reporter: { select: { name: true } },
+		},
+		orderBy: { createdAt: "asc" },
+	});
+
+	const headers = [
+		"Key",
+		"Title",
+		"Status Column",
+		"Category",
+		"Priority",
+		"Assignee",
+		"Reporter",
+		"Due Date",
+		"Completed At",
+		"Created At",
+	];
+
+	const rows = tasks.map((t) =>
+		[
+			t.key,
+			t.title,
+			t.column.name,
+			t.column.category,
+			t.priority,
+			t.assignee ? `${t.assignee.name} (${t.assignee.email})` : "Unassigned",
+			t.reporter.name,
+			t.dueDate ? t.dueDate.toISOString().slice(0, 10) : "",
+			t.completedAt ? t.completedAt.toISOString().slice(0, 10) : "",
+			t.createdAt.toISOString().slice(0, 10),
+		]
+			.map(escapeCsvValue)
+			.join(","),
+	);
+
+	const csvContent = [headers.join(","), ...rows].join("\n");
+
+	return {
+		fileName: `${project.key}-tasks.csv`,
+		csvContent,
+	};
+};
+
 export const taskService = {
 	createTask,
 	getProjectTasks,
@@ -596,4 +658,5 @@ export const taskService = {
 	moveTask,
 	deleteTask,
 	getTaskActivities,
+	exportProjectTasksCsv 
 };

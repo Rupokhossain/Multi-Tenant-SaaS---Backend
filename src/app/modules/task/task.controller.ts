@@ -191,6 +191,35 @@ const getTaskActivities = catchAsync(
 	},
 );
 
+
+const exportProjectTasks = catchAsync(
+	async (req: Request, res: Response, _next: NextFunction) => {
+		const { projectId } = req.params;
+		const userId = req.user?.userId as string;
+
+		if (!projectId) {
+			throw new AppError(
+				httpStatus.BAD_REQUEST,
+				"Project ID is required in params",
+			);
+		}
+
+		const result = await taskService.exportProjectTasksCsv(
+			projectId as string,
+			userId,
+		);
+
+		res.setHeader("Content-Type", "text/csv; charset=utf-8");
+		res.setHeader(
+			"Content-Disposition",
+			`attachment; filename="${result.fileName}"`,
+		);
+		res.status(httpStatus.OK).send(result.csvContent);
+	},
+);
+
+
+
 export const taskController = {
 	createTask,
 	getProjectTasks,
@@ -199,4 +228,5 @@ export const taskController = {
 	moveTask,
 	deleteTask,
 	getTaskActivities,
+	exportProjectTasks
 };
